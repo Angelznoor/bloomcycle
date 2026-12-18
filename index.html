@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloomCycle — Period & Cycle Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#e56b8e" />
+  <style>
+    :root {
+      --bg: #fdf6f3;
+      --surface: #ffffff;
+      --surface-soft: #fcf0f3;
+      --surface-muted: #f6eff5;
+      --ink: #271b28;
+      --ink-muted: #665568;
+      --ink-faint: #8f7e91;
+      --line: #eedce3;
+      --line-strong: #dfb9c7;
+      --accent: #d94e78;
+      --accent-dark: #b3375d;
+      --accent-soft: #fde6ed;
+      --plum: #6d3b6e;
+      --plum-soft: #f2e8f5;
+      --mint: #1f7a63;
+      --mint-soft: #e2f5ef;
+      --amber: #9c5a12;
+      --amber-soft: #fff1dc;
+      --rose-alert: #a82848;
+      --rose-soft: #ffe4ea;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(72, 27, 52, 0.05);
+      --shadow-md: 0 10px 28px rgba(72, 27, 52, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      border-color: #f3b8c6;
+      color: var(--rose-alert);
+    }
+
+    .btn-danger:hover {
+      background: #ffd3de;
+    }
+
+    .banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .banner-sample {
+      background: var(--plum-soft);
+      border-color: #d6c2de;
+      color: var(--ink);
+    }
+
+    .banner-reminder {
+      background: var(--amber-soft);
+      border-color: #f2cf99;
+      color: var(--ink);
+    }
+
+    .banner-notice {
+      background: var(--mint-soft);
+      border-color: #aedccf;
+      color: var(--mint);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .small {
+      font-size: 0.82rem;
+    }
+
+    .cycle-hero {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .cycle-hero {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 50%;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .ring-day {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .ring-phase {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .ring-sub {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .stat-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 750;
+      margin-top: 2px;
+    }
+
+    .hormone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hormone-item {
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .hormone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .meter-track {
+      height: 7px;
+      background: #e6d8e8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--plum), var(--accent));
+      border-radius: 999px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 62px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 6px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .cal-day:disabled {
+      opacity: 0.35;
+      cursor: default;
+      background: var(--bg);
+    }
+
+    .cal-day.is-period {
+      background: var(--accent-soft);
+      border-color: #f0a4bc;
+    }
+
+    .cal-day.is-pred-period {
+      background: #fff4f7;
+      border: 1px dashed var(--accent);
+    }
+
+    .cal-day.is-fertile {
+      background: var(--mint-soft);
+      border-color: #9bd8c5;
+    }
+
+    .cal-day.is-ovulation {
+      background: var(--plum-soft);
+      border-color: #b78ec4;
+    }
+
+    .cal-day.is-today {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+
+    .cal-num {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .dot-note {
+      background: var(--plum);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid var(--line-strong);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 650;
+      color: var(--ink-muted);
+    }
+
+    .field input[type="date"],
+    .field input[type="number"],
+    .field input[type="password"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .checklist-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 550;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      color: var(--ink-faint);
+    }
+
+    .condition-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+
+    .condition-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--plum-soft);
+      color: var(--plum);
+    }
+
+    .tag-warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag-alert {
+      background: var(--rose-soft);
+      color: var(--rose-alert);
+    }
+
+    .inventory-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--surface);
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 750;
+    }
+
+    .report-box {
+      white-space: pre-wrap;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(39, 27, 40, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--line);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.active {
+      display: flex;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    @media print {
+      .topbar-actions,
+      .tabs,
+      .banner,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cccccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen" aria-live="polite">
+    <div class="lock-box">
+      <h2>BloomCycle Locked</h2>
+      <p class="muted">Enter your 4-digit PIN to unlock your local health data.</p>
+      <div class="field" style="margin: 14px 0;">
+        <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="4-digit PIN" />
+      </div>
+      <p id="unlockError" class="small" style="color: var(--rose-alert); min-height: 18px; margin: 0 0 8px;"></p>
+      <button id="unlockBtn" class="btn btn-primary" style="width: 100%;">Unlock</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="BloomCycle blossom icon">
+          <rect width="64" height="64" rx="16" fill="#fde6ed" />
+          <circle cx="32" cy="32" r="18" fill="#ffffff" />
+          <circle cx="32" cy="18" r="7" fill="#e56b8e" />
+          <circle cx="45.3" cy="27.5" r="7" fill="#ef8ca8" />
+          <circle cx="40.2" cy="43.5" r="7" fill="#e56b8e" />
+          <circle cx="23.8" cy="43.5" r="7" fill="#ef8ca8" />
+          <circle cx="18.7" cy="27.5" r="7" fill="#e56b8e" />
+          <circle cx="32" cy="32" r="7.5" fill="#6d3b6e" />
+        </svg>
+        <div>
+          <h1>BloomCycle</h1>
+          <p>Private, offline-ready cycle & symptom tracker — no paywalls, no age gates</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-badge">100% Free & Local</span>
+        <button id="quickLogBtn" class="btn btn-primary">+ Log Today</button>
+        <button id="lockNowBtn" class="btn" style="display: none;">Lock PIN</button>
+      </div>
+    </header>
+
+    <div id="sampleBanner" class="banner banner-sample" style="display: none;">
+      <div>
+        <strong>Sample Cycle Data Active:</strong> Pre-loaded with realistic example entries so you can explore right away.
+      </div>
+      <button id="clearSampleBtn" class="btn">Clear Sample Data & Start Fresh</button>
+    </div>
+
+    <div id="backupReminderBanner" class="banner banner-reminder" style="display: none;">
+      <div id="backupReminderText"></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="quickExportBtn" class="btn btn-primary">Download JSON Backup</button>
+        <button id="dismissReminderBtn" class="btn">Remind Later</button>
+      </div>
+    </div>
+
+    <div id="statusToast" class="banner banner-notice" style="display: none;" role="status"></div>
+
+    <nav class="tabs" aria-label="BloomCycle sections">
+      <button class="tab-btn active" data-tab="overview">Overview & Calendar</button>
+      <button class="tab-btn" data-tab="logger">Daily Logger & Habits</button>
+      <button class="tab-btn" data-tab="insights">Biology, Teens & Checker</button>
+      <button class="tab-btn" data-tab="trends">Trends & Doctor Report</button>
+      <button class="tab-btn" data-tab="vault">Data Vault & Storage</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & CALENDAR -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="cycle-hero">
+            <div class="ring-wrap">
+              <svg id="cycleRingSvg" width="220" height="220" viewBox="0 0 220 220" aria-label="Cycle progress ring">
+                <circle cx="110" cy="110" r="88" fill="none" stroke="#f0dfe6" stroke-width="18" />
+                <circle id="cycleRingProgress" cx="110" cy="110" r="88" fill="none" stroke="#d94e78" stroke-width="18"
+                  stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="553" stroke-dashoffset="553" />
+              </svg>
+              <div class="ring-center">
+                <div id="ringDayText" class="ring-day">Day 1</div>
+                <div id="ringPhaseText" class="ring-phase">Menstrual</div>
+                <div id="ringCycleLenText" class="ring-sub">28-day avg</div>
+              </div>
+            </div>
+
+            <div>
+              <h2 id="phaseHeadline">Current Phase</h2>
+              <p id="phaseSummary" class="muted" style="margin-top: 4px;"></p>
+
+              <div class="stat-row">
+                <div class="stat-box">
+                  <div class="stat-label">Next Period Est.</div>
+                  <div id="nextPeriodVal" class="stat-value">—</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Fertile Window</div>
+                  <div id="fertileVal" class="stat-value">—</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Cycle Length Avg</div>
+                  <div id="avgCycleVal" class="stat-value">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px;">
+            <h3>Estimated Hormone Snapshot (Educational Model)</h3>
+            <p class="small muted" style="margin: 0 0 8px;">Illustrative phase pattern based on your cycle day—not a lab hormone test.</p>
+            <div id="hormoneGrid" class="hormone-grid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cal-header">
+            <button id="prevMonthBtn" class="btn" aria-label="Previous month">&larr;</button>
+            <h2 id="calMonthTitle" style="margin: 0;">Month</h2>
+            <button id="nextMonthBtn" class="btn" aria-label="Next month">&rarr;</button>
+          </div>
+          <p class="small muted" style="margin: 0 0 10px;">Tap any day to log or edit period flow, symptoms, mood, and notes.</p>
+          <div class="cal-grid" id="calDowRow"></div>
+          <div class="cal-grid" id="calDaysGrid" style="margin-top: 4px;"></div>
+
+          <div class="legend">
+            <span><i class="swatch" style="background: var(--accent-soft); border-color: #f0a4bc;"></i>Logged Period</span>
+            <span><i class="swatch" style="background: #fff4f7; border-style: dashed; border-color: var(--accent);"></i>Predicted Period</span>
+            <span><i class="swatch" style="background: var(--mint-soft); border-color: #9bd8c5;"></i>Fertile Window</span>
+            <span><i class="swatch" style="background: var(--plum-soft); border-color: #b78ec4;"></i>Ovulation Est.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h2>Cycle-Syncing Lifestyle & Energy Guide</h2>
+        <p class="muted" style="margin-top: 0;">Practical everyday adjustments tailored to your current phase.</p>
+        <div id="syncCards" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY LOGGER & HABITS -->
+    <section id="tab-logger" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Daily Symptom, Flow & Biology Logger</h2>
+          <p class="muted" style="margin-top: 0;">Saved automatically to local storage and mirrored to IndexedDB.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="logDate">Date</label>
+              <input id="logDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="logFlow">Menstrual Flow</label>
+              <select id="logFlow">
+                <option value="none">No flow</option>
+                <option value="spotting">Spotting</option>
+                <option value="light">Light</option>
+                <option value="medium">Medium</option>
+                <option value="heavy">Heavy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="logPain">Pain / Cramp Severity (0–10): <strong id="painValLabel">0</strong></label>
+              <input id="logPain" type="range" min="0" max="10" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="logSleep">Sleep (hours)</label>
+              <input id="logSleep" type="number" min="0" max="24" step="0.5" placeholder="7.5" />
+            </div>
+            <div class="field">
+              <label for="logHydration">Hydration (glasses of water)</label>
+              <div class="qty-controls">
+                <button type="button" id="waterMinusBtn" class="btn">−</button>
+                <span id="logHydrationVal" class="qty-val">0</span>
+                <button type="button" id="waterPlusBtn" class="btn">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="logFluid">Cervical Fluid / Discharge</label>
+              <select id="logFluid">
+                <option value="">Not logged</option>
+                <option value="dry">Dry / minimal</option>
+                <option value="sticky">Sticky / creamy</option>
+                <option value="watery">Watery</option>
+                <option value="eggwhite">Clear / stretchy (fertile-like)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label>Symptoms</label>
+            <div id="symptomChips" class="chip-group"></div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label>Mood & Energy</label>
+            <div id="moodChips" class="chip-group"></div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="logNotes">Personal Notes</label>
+            <textarea id="logNotes" placeholder="Energy shifts, workouts, triggers, or reminders..."></textarea>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+            <button id="saveLogBtn" class="btn btn-primary">Save Day Entry</button>
+            <button id="deleteLogBtn" class="btn btn-danger">Delete Entry for Date</button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card">
+            <h2>Daily Self-Care & Medication Checklist</h2>
+            <p class="muted" style="margin-top: 0;">Tracked per selected date so you can keep steady daily habits.</p>
+            <div id="checklistContainer"></div>
+            <div style="display: flex; gap: 8px; margin-top: 10px;">
+              <input id="newHabitInput" type="text" placeholder="Add a custom habit or med..."
+                style="flex: 1; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px;" />
+              <button id="addHabitBtn" class="btn">Add</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Period Supply Inventory & Restock Alerts</h2>
+            <p class="muted" style="margin-top: 0;">Flags supplies that may run low before your next predicted period.</p>
+            <div id="supplyAlertBox" class="banner banner-reminder" style="display: none; margin-top: 0; margin-bottom: 12px;"></div>
+            <div id="inventoryList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BIOLOGY, TEENS & CHECKER -->
+    <section id="tab-insights" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Free Red-Flag & Condition Awareness Checker</h2>
+          <p class="muted" style="margin-top: 0;">Educational screening notes only—never a medical diagnosis. Check any patterns you notice to generate tailored questions for a clinician.</p>
+          <div id="checkerOptions"></div>
+          <button id="runCheckerBtn" class="btn btn-primary" style="margin-top: 12px;">Check Patterns & Questions</button>
+          <div id="checkerResults" style="margin-top: 14px;"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card">
+            <h2>First Period & Early Cycles Guide (Teen-Friendly)</h2>
+            <p class="muted" style="margin-top: 0;">Unlocked in full with no age restrictions or paywalls.</p>
+            <ul style="padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+              <li><strong>Starting at any age:</strong> Periods commonly begin anywhere from around age 9 to 15. Having your first period early or later than classmates is a normal variation of growth.</li>
+              <li><strong>Irregular early cycles are normal:</strong> For the first 1–2 years after your first period, hormone signaling between the brain and ovaries is still maturing, so cycle lengths can vary more than an adult average.</li>
+              <li><strong>Tracking helps early on:</strong> Logging start/end dates, flow heaviness, and cramp days helps you spot what is typical for <em>your</em> body and share clear info with a parent or doctor if needed.</li>
+              <li><strong>When to check in with a doctor:</strong> Periods lasting longer than 7–8 days, soaking through protection every 1–2 hours, severe pain that misses school/activities, or going more than 90 days without a period after the first year.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Open Reproductive Biology Library</h2>
+            <p class="muted" style="margin-top: 0;">Clear phase-by-phase hormone and body basics.</p>
+            <div class="condition-card">
+              <div class="condition-header"><strong>Menstrual Phase (Day 1 ~ start)</strong><span class="tag">Estrogen & Progesterone Low</span></div>
+              <p class="small muted" style="margin: 0;">The functional lining of the uterus sheds when pregnancy does not occur. Prostaglandins can trigger uterine contractions (cramps).</p>
+            </div>
+            <div class="condition-card">
+              <div class="condition-header"><strong>Follicular Phase</strong><span class="tag">FSH & Rising Estrogen</span></div>
+              <p class="small muted" style="margin: 0;">Follicle-stimulating hormone (FSH) helps ovarian follicles mature; rising estrogen rebuilds the uterine lining and often lifts energy and mood.</p>
+            </div>
+            <div class="condition-card">
+              <div class="condition-header"><strong>Ovulation (~14 days before next period)</strong><span class="tag">LH Surge</span></div>
+              <p class="small muted" style="margin: 0;">A surge in luteinizing hormone (LH) triggers release of an egg. Cervical fluid often becomes clearer and more slippery around this window.</p>
+            </div>
+            <div class="condition-card" style="margin-bottom: 0;">
+              <div class="condition-header"><strong>Luteal Phase</strong><span class="tag">Progesterone Peak</span></div>
+              <p class="small muted" style="margin: 0;">The corpus luteum releases progesterone to support the lining. If no pregnancy occurs, hormone levels drop toward the end, bringing PMS symptoms for some people.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRENDS & DOCTOR REPORT -->
+    <section id="tab-trends" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cycle Length History (Days)</h2>
+          <p class="muted" style="margin-top: 0;">Computed from consecutive period start dates in your logs.</p>
+          <div id="cycleLengthChart"></div>
+        </div>
+
+        <div class="card">
+          <h2>Pain Severity Trend & Top Symptoms</h2>
+          <p class="muted" style="margin-top: 0;">Recent logged pain ratings (0–10) and most frequent symptoms.</p>
+          <div id="painTrendChart"></div>
+          <div id="topSymptomsList" style="margin-top: 12px;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <h2>Printable / Copyable Doctor Visit Summary</h2>
+            <p class="muted" style="margin: 2px 0 0;">Clean summary of cycle averages, logged period dates, pain/flow patterns, and symptoms.</p>
+          </div>
+          <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="copyReportBtn" class="btn">Copy Summary</button>
+            <button id="printReportBtn" class="btn btn-primary">Print / Save PDF</button>
+          </div>
+        </div>
+        <div id="doctorReportText" class="report-box" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA VAULT & STORAGE -->
+    <section id="tab-vault" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Storage Health, Persistent Quota & Backups</h2>
+          <p class="muted" style="margin-top: 0;">BloomCycle dual-writes to <code>localStorage</code> and <code>IndexedDB</code>, keeps rolling snapshots, and requests browser persistent storage.</p>
+
+          <div id="storageStatsBox" class="stat-row" style="margin-bottom: 14px;"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+            <button id="requestPersistBtn" class="btn">Request Persistent Storage</button>
+            <button id="exportJsonBtn" class="btn btn-primary">Export JSON Backup</button>
+            <button id="importJsonBtn" class="btn">Import JSON Backup</button>
+            <input id="importFileInput" type="file" accept="application/json,.json" style="display: none;" />
+          </div>
+
+          <div class="field">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="plainTextBackup">Plain-Text Backup (Copy into Notes App)</label>
+              <button id="copyTextBackupBtn" type="button" class="btn" style="padding: 4px 10px; font-size: 0.78rem;">Copy Text Backup</button>
+            </div>
+            <textarea id="plainTextBackup" readonly style="min-height: 110px; font-size: 0.8rem;"></textarea>
+          </div>
+
+          <p class="small muted" style="margin-top: 10px;">
+            <strong>Storage Safety Note:</strong> Browser storage lives on this device/browser profile. Clearing "Cookies and site data" across all sites or using private/incognito windows can still remove browser data—keep periodic JSON or notes backups so you always have an extra copy.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Rolling Snapshots, PIN Lock & Reset</h2>
+
+          <h3>Rolling Snapshots (Last 10 Saves)</h3>
+          <p class="small muted" style="margin-top: 0;">Restore an earlier snapshot if an accidental edit or import ever happens.</p>
+          <div id="snapshotList" style="max-height: 210px; overflow-y: auto; margin-bottom: 16px;"></div>
+
+          <h3>Optional 4-Digit PIN Lock</h3>
+          <p class="small muted" style="margin-top: 0;">Stored as a salted SHA-256 hash locally in your browser.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <input id="setPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"
+              style="width: 120px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px;" />
+            <button id="savePinBtn" class="btn">Set / Update PIN</button>
+            <button id="removePinBtn" class="btn">Disable PIN</button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--line); margin: 18px 0;" />
+
+          <h3 style="color: var(--rose-alert);">Wipe All Local Data</h3>
+          <p class="small muted" style="margin-top: 0;">Permanently clears logs, habits, inventory, snapshots, and PIN from this browser.</p>
+          <button id="wipeAllBtn" class="btn btn-danger">Wipe All Data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- QUICK LOG MODAL -->
+  <div id="quickModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle" style="margin: 0;">Log Day</h2>
+        <button id="closeModalBtn" class="btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="modalDate">Date</label>
+          <input id="modalDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="modalFlow">Flow</label>
+          <select id="modalFlow">
+            <option value="none">No flow</option>
+            <option value="spotting">Spotting</option>
+            <option value="light">Light</option>
+            <option value="medium">Medium</option>
+            <option value="heavy">Heavy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modalPain">Pain (0–10): <strong id="modalPainVal">0</strong></label>
+          <input id="modalPain" type="range" min="0" max="10" step="1" value="0" />
+        </div>
+        <div class="field">
+          <label for="modalSleep">Sleep (hrs)</label>
+          <input id="modalSleep" type="number" min="0" max="24" step="0.5" placeholder="8" />
+        </div>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label>Quick Symptoms</label>
+        <div id="modalSymptomChips" class="chip-group"></div>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label for="modalNote">Note</label>
+        <textarea id="modalNote" style="min-height: 64px;" placeholder="How are you feeling today?"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button id="cancelModalBtn" class="btn">Cancel</button>
+        <button id="saveModalBtn" class="btn btn-primary">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'bloomcycle_state_v1';
+      const DB_NAME = 'BloomCycleDB';
+      const DB_VERSION = 1;
+      const STORE_STATE = 'state_store';
+      const STORE_SNAPS = 'snapshots_store';
+
+      const SYMPTOM_OPTIONS = [
+        'Cramps', 'Bloating', 'Headache', 'Fatigue', 'Breast tenderness',
+        'Acne / breakouts', 'Backache', 'Nausea', 'Cravings', 'Dizzy / lightheaded'
+      ];
+
+      const MOOD_OPTIONS = [
+        'Calm', 'Energized', 'Sensitive', 'Irritable', 'Anxious', 'Focused', 'Low / drained'
+      ];
+
+      const DEFAULT_HABITS = [
+        { id: 'h1', label: 'Drink water / stay hydrated', done: false },
+        { id: 'h2', label: 'Take daily supplement / iron / prescribed med', done: false },
+        { id: 'h3', label: 'Gentle movement or stretching', done: false },
+        { id: 'h4', label: 'Wind down for consistent sleep', done: false }
+      ];
+
+      const DEFAULT_SUPPLIES = [
+        { id: 's1', name: 'Daytime Pads', count: 14, threshold: 6 },
+        { id: 's2', name: 'Overnight / Heavy Pads', count: 8, threshold: 4 },
+        { id: 's3', name: 'Panty Liners', count: 16, threshold: 6 },
+        { id: 's4', name: 'Tampons / Reusable Cup Care', count: 6, threshold: 3 }
+      ];
+
+      function isoOffset(daysOffset) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + daysOffset);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function createSampleState() {
+        const p2Start = isoOffset(-42);
+        const p2End = isoOffset(-38);
+        const p1Start = isoOffset(-14);
+        const p1End = isoOffset(-10);
+
+        const logs = {};
+        const addRange = (startStr, endStr, flowList, painList, symList, moodList, noteList) => {
+          const start = new Date(startStr + 'T12:00:00');
+          const end = new Date(endStr + 'T12:00:00');
+          let idx = 0;
+          for (let cur = new Date(start); cur <= end; cur.setDate(cur.getDate() + 1)) {
+            const key = cur.toISOString().slice(0, 10);
+            logs[key] = {
+              date: key,
+              flow: flowList[Math.min(idx, flowList.length - 1)],
+              pain: painList[Math.min(idx, painList.length - 1)],
+              sleep: 7.5,
+              hydration: 6,
+              fluid: idx === 0 ? 'dry' : 'sticky',
+              symptoms: symList[Math.min(idx, symList.length - 1)] || [],
+              moods: moodList[Math.min(idx, moodList.length - 1)] || [],
+              notes: noteList[Math.min(idx, noteList.length - 1)] || ''
+            };
+            idx++;
+          }
+        };
+
+        addRange(
+          p2Start,
+          p2End,
+          ['light', 'heavy', 'medium', 'light', 'spotting'],
+          [4, 6, 3, 2, 1],
+          [['Cramps', 'Bloating'], ['Cramps', 'Fatigue'], ['Bloating'], ['Headache'], []],
+          [['Sensitive'], ['Low / drained'], ['Calm'], ['Focused'], ['Energized']],
+          ['Sample period started', 'Warm compress helped cramps', 'Steady energy', 'Lighter flow', 'Wrapping up']
+        );
+
+        addRange(
+          p1Start,
+          p1End,
+          ['light', 'heavy', 'medium', 'light', 'spotting'],
+          [3, 5, 3, 1, 0],
+          [['Cramps'], ['Cramps', 'Fatigue', 'Backache'], ['Bloating'], [], []],
+          [['Calm'], ['Low / drained'], ['Sensitive'], ['Energized'], ['Focused']],
+          ['Sample recent cycle start', 'Rested extra 45 mins', 'Feeling better', 'Light day', 'Done']
+        );
+
+        const todayKey = isoOffset(0);
+        logs[todayKey] = {
+          date: todayKey,
+          flow: 'none',
+          pain: 1,
+          sleep: 8,
+          hydration: 5,
+          fluid: 'watery',
+          symptoms: ['Cravings'],
+          moods: ['Energized', 'Focused'],
+          notes: 'Sample today log — edit or replace anytime.'
+        };
+
+        return {
+          isSampleData: true,
+          updatedAt: new Date().toISOString(),
+          lastBackupAt: null,
+          reminderDismissedUntil: null,
+          pinHash: null,
+          pinSalt: null,
+          logs,
+          habitsByDate: {
+            [todayKey]: DEFAULT_HABITS.map((h, i) => ({ ...h, done: i < 2 }))
+          },
+          supplies: DEFAULT_SUPPLIES.map((s) => ({ ...s })),
+          snapshots: []
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          isSampleData: false,
+          updatedAt: new Date().toISOString(),
+          lastBackupAt: null,
+          reminderDismissedUntil: null,
+          pinHash: null,
+          pinSalt: null,
+          logs: {},
+          habitsByDate: {},
+          supplies: DEFAULT_SUPPLIES.map((s) => ({ ...s })),
+          snapshots: []
+        };
+      }
+
+      let state = createEmptyState();
+      let currentTab = 'overview';
+      let calViewYear = new Date().getFullYear();
+      let calViewMonth = new Date().getMonth();
+      let selectedLogDate = isoOffset(0);
+      let modalTargetDate = isoOffset(0);
+      let isUnlocked = true;
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unsupported'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_STATE)) {
+              db.createObjectStore(STORE_STATE, { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains(STORE_SNAPS)) {
+              db.createObjectStore(STORE_SNAPS, { keyPath: 'snapId' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbGetState() {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_STATE, 'readonly');
+            const req = tx.objectStore(STORE_STATE).get('primary');
+            req.onsuccess = () => resolve(req.result ? req.result.payload : null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      async function idbPutState(payload) {
+        try {
+          const db = await openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_STATE, 'readwrite');
+            tx.objectStore(STORE_STATE).put({ id: 'primary', payload, savedAt: Date.now() });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch {
+          // Ignore IDB errors if restricted
+        }
+      }
+
+      async function idbGetSnapshots() {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_SNAPS, 'readonly');
+            const req = tx.objectStore(STORE_SNAPS).getAll();
+            req.onsuccess = () => {
+              const list = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+              resolve(list.slice(0, 10));
+            };
+            req.onerror = () => reject(req.error);
+          });
+        } catch {
+          return [];
+        }
+      }
+
+      async function idbAddSnapshot(payload, reason) {
+        try {
+          const db = await openDB();
+          const snapId = 'snap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const record = {
+            snapId,
+            createdAt: Date.now(),
+            label: new Date().toLocaleString() + (reason ? ' — ' + reason : ''),
+            payload: JSON.parse(JSON.stringify({ ...payload, snapshots: [] }))
+          };
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_SNAPS, 'readwrite');
+            tx.objectStore(STORE_SNAPS).put(record);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+
+          const all = await idbGetSnapshots();
+          if (all.length > 10) {
+            const extra = all.slice(10);
+            await new Promise((resolve) => {
+              const tx = db.transaction(STORE_SNAPS, 'readwrite');
+              const store = tx.objectStore(STORE_SNAPS);
+              extra.forEach((item) => store.delete(item.snapId));
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          }
+          return await idbGetSnapshots();
+        } catch {
+          return [];
+        }
+      }
+
+      async function idbClearAll() {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction([STORE_STATE, STORE_SNAPS], 'readwrite');
+            tx.objectStore(STORE_STATE).clear();
+            tx.objectStore(STORE_SNAPS).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore
+        }
+      }
+
+      function readLocalStorageState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      function writeLocalStorageState(payload) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // Ignore quota issues
+        }
+      }
+
+      async function loadInitialState() {
+        const lsData = readLocalStorageState();
+        const idbData = await idbGetState();
+        let chosen = null;
+
+        if (lsData && idbData) {
+          const lsTime = Date.parse(lsData.updatedAt || 0) || 0;
+          const idbTime = Date.parse(idbData.updatedAt || 0) || 0;
+          chosen = idbTime > lsTime ? idbData : lsData;
+          if (idbTime > lsTime) writeLocalStorageState(chosen);
+          if (lsTime > idbTime) await idbPutState(chosen);
+        } else if (lsData) {
+          chosen = lsData;
+          await idbPutState(chosen);
+        } else if (idbData) {
+          chosen = idbData;
+          writeLocalStorageState(chosen);
+        } else {
+          chosen = createSampleState();
+          writeLocalStorageState(chosen);
+          await idbPutState(chosen);
+          await idbAddSnapshot(chosen, 'Initial sample load');
+        }
+
+        const merged = {
+          ...createEmptyState(),
+          ...chosen,
+          logs: chosen.logs || {},
+          habitsByDate: chosen.habitsByDate || {},
+          supplies: Array.isArray(chosen.supplies) && chosen.supplies.length ? chosen.supplies : DEFAULT_SUPPLIES.map((s) => ({ ...s }))
+        };
+        merged.snapshots = await idbGetSnapshots();
+        return merged;
+      }
+
+      async function persistState(snapReason) {
+        state.updatedAt = new Date().toISOString();
+        const toSave = { ...state, snapshots: [] };
+        writeLocalStorageState(toSave);
+        await idbPutState(toSave);
+        if (snapReason) {
+          state.snapshots = await idbAddSnapshot(toSave, snapReason);
+        }
+        renderAll();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('statusToast');
+        el.textContent = msg;
+        el.style.display = 'flex';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.style.display = 'none';
+        }, 3400);
+      }
+
+      async function hashPin(pin, salt) {
+        const enc = new TextEncoder();
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(salt + ':' + pin));
+        return Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+
+      function getPeriodStartDates() {
+        const dates = Object.keys(state.logs)
+          .filter((d) => {
+            const f = state.logs[d] && state.logs[d].flow;
+            return f && f !== 'none' && f !== 'spotting';
+          })
+          .sort();
+
+        const starts = [];
+        for (let i = 0; i < dates.length; i++) {
+          if (i === 0) {
+            starts.push(dates[i]);
+            continue;
+          }
+          const prev = new Date(dates[i - 1] + 'T12:00:00');
+          const cur = new Date(dates[i] + 'T12:00:00');
+          const diffDays = Math.round((cur - prev) / 86400000);
+          if (diffDays >= 10) {
+            starts.push(dates[i]);
+          }
+        }
+        return starts;
+      }
+
+      function computeCycleMetrics() {
+        const starts = getPeriodStartDates();
+        const lengths = [];
+        for (let i = 1; i < starts.length; i++) {
+          const d1 = new Date(starts[i - 1] + 'T12:00:00');
+          const d2 = new Date(starts[i] + 'T12:00:00');
+          const diff = Math.round((d2 - d1) / 86400000);
+          if (diff >= 15 && diff <= 60) {
+            lengths.push(diff);
+          }
+        }
+
+        const avgLen = lengths.length
+          ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length)
+          : 28;
+
+        const lastStartStr = starts.length ? starts[starts.length - 1] : isoOffset(-4);
+        const lastStart = new Date(lastStartStr + 'T12:00:00');
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+
+        let dayInCycle = Math.floor((today - lastStart) / 86400000) + 1;
+        if (dayInCycle < 1) dayInCycle = 1;
+        const wrappedDay = ((dayInCycle - 1) % avgLen) + 1;
+
+        const nextPeriodDate = new Date(lastStart);
+        while (nextPeriodDate <= today) {
+          nextPeriodDate.setDate(nextPeriodDate.getDate() + avgLen);
+        }
+
+        const ovulDate = new Date(nextPeriodDate);
+        ovulDate.setDate(ovulDate.getDate() - 14);
+
+        const fertileStart = new Date(ovulDate);
+        fertileStart.setDate(fertileStart.getDate() - 5);
+        const fertileEnd = new Date(ovulDate);
+        fertileEnd.setDate(fertileEnd.getDate() + 1);
+
+        let phase = 'Follicular Phase';
+        let phaseSummary = 'Estrogen rises as follicles mature; energy and mental clarity often feel steadier.';
+        let estrogen = 45, progesterone = 15, lh = 22, fsh = 48;
+
+        if (wrappedDay <= 5) {
+          phase = 'Menstrual Phase';
+          phaseSummary = 'Uterine lining sheds; hormones are near baseline. Prioritizing rest, warmth, and hydration helps.';
+          estrogen = 20; progesterone = 12; lh = 18; fsh = 55;
+        } else if (wrappedDay < avgLen - 15) {
+          phase = 'Follicular Phase';
+          phaseSummary = 'Rising estrogen supports tissue renewal and often brings brighter mood and steady energy.';
+          estrogen = 65; progesterone = 15; lh = 28; fsh = 50;
+        } else if (wrappedDay <= avgLen - 13) {
+          phase = 'Ovulation Window';
+          phaseSummary = 'LH surges near ovulation; estrogen peaks and cervical fluid may turn clearer or stretchier.';
+          estrogen = 92; progesterone = 25; lh = 95; fsh = 40;
+        } else {
+          phase = 'Luteal Phase';
+          phaseSummary = 'Progesterone rises after ovulation; slower wind-down or PMS signs like bloating or cravings can appear.';
+          estrogen = 55; progesterone = 88; lh = 16; fsh = 20;
+        }
+
+        return {
+          starts,
+          lengths,
+          avgLen,
+          lastStartStr,
+          wrappedDay,
+          phase,
+          phaseSummary,
+          nextPeriodIso: nextPeriodDate.toISOString().slice(0, 10),
+          ovulIso: ovulDate.toISOString().slice(0, 10),
+          fertileStartIso: fertileStart.toISOString().slice(0, 10),
+          fertileEndIso: fertileEnd.toISOString().slice(0, 10),
+          hormones: [
+            { name: 'Estrogen', val: estrogen, note: 'Builds lining & energy' },
+            { name: 'Progesterone', val: progesterone, note: 'Rises after ovulation' },
+            { name: 'LH', val: lh, note: 'Surges before ovulation' },
+            { name: 'FSH', val: fsh, note: 'Guides follicle growth' }
+          ]
+        };
+      }
+
+      function formatShortDate(isoStr) {
+        if (!isoStr) return '—';
+        const d = new Date(isoStr + 'T12:00:00');
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function renderBanners() {
+        const sampleBanner = document.getElementById('sampleBanner');
+        sampleBanner.style.display = state.isSampleData ? 'flex' : 'none';
+
+        const reminderBanner = document.getElementById('backupReminderBanner');
+        const logCount = Object.keys(state.logs).length;
+        const now = Date.now();
+        const dismissedUntil = state.reminderDismissedUntil || 0;
+        const lastBackupMs = state.lastBackupAt ? Date.parse(state.lastBackupAt) : 0;
+        const daysSinceBackup = lastBackupMs ? (now - lastBackupMs) / 86400000 : 999;
+
+        if (!state.isSampleData && logCount >= 2 && daysSinceBackup >= 14 && now > dismissedUntil) {
+          document.getElementById('backupReminderText').innerHTML =
+            `<strong>Backup Check-In:</strong> You have <strong>${logCount}</strong> logged days and haven't exported a JSON backup in ${lastBackupMs ? Math.floor(daysSinceBackup) + ' days' : 'a while'}.`;
+          reminderBanner.style.display = 'flex';
+        } else {
+          reminderBanner.style.display = 'none';
+        }
+      }
+
+      function renderOverview(metrics) {
+        const circ = 2 * Math.PI * 88;
+        const pct = Math.min(1, metrics.wrappedDay / metrics.avgLen);
+        const ringEl = document.getElementById('cycleRingProgress');
+        ringEl.setAttribute('stroke-dasharray', circ.toFixed(1));
+        ringEl.setAttribute('stroke-dashoffset', (circ * (1 - pct)).toFixed(1));
+
+        document.getElementById('ringDayText').textContent = 'Day ' + metrics.wrappedDay;
+        document.getElementById('ringPhaseText').textContent = metrics.phase.replace(' Phase', '');
+        document.getElementById('ringCycleLenText').textContent = metrics.avgLen + '-day avg';
+
+        document.getElementById('phaseHeadline').textContent = metrics.phase;
+        document.getElementById('phaseSummary').textContent = metrics.phaseSummary;
+        document.getElementById('nextPeriodVal').textContent = formatShortDate(metrics.nextPeriodIso);
+        document.getElementById('fertileVal').textContent =
+          formatShortDate(metrics.fertileStartIso) + ' – ' + formatShortDate(metrics.fertileEndIso);
+        document.getElementById('avgCycleVal').textContent = metrics.avgLen + ' days';
+
+        const hGrid = document.getElementById('hormoneGrid');
+        hGrid.innerHTML = metrics.hormones
+          .map(
+            (h) => `
+          <div class="hormone-item">
+            <div class="hormone-top"><span>${h.name}</span><span>${h.val}%</span></div>
+            <div class="meter-track"><div class="meter-fill" style="width:${h.val}%"></div></div>
+            <div class="small muted">${h.note}</div>
+          </div>`
+          )
+          .join('');
+
+        const syncCards = document.getElementById('syncCards');
+        const guides = [
+          {
+            title: 'Nutrition & Hydration',
+            body: 'Pair iron-rich foods (beans, leafy greens, lentils, lean meats) with vitamin C during bleed days; keep water steady and include fiber and complex carbs in the luteal phase.'
+          },
+          {
+            title: 'Movement & Energy',
+            body: 'Match workouts to how your body feels—gentle walks, yoga, or mobility on high-cramp days, and steady cardio or strength when energy feels higher.'
+          },
+          {
+            title: 'Rest & Routine',
+            body: 'Keep a predictable sleep window, use heat packs for lower-belly or lower-back tension, and give yourself margin when hormones shift.'
+          }
+        ];
+        syncCards.innerHTML = guides
+          .map((g) => `<div class="condition-card" style="margin-bottom:0;"><h3>${g.title}</h3><p class="small muted" style="margin:0;">${g.body}</p></div>`)
+          .join('');
+      }
+
+      function renderCalendar(metrics) {
+        const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        document.getElementById('calDowRow').innerHTML = dows
+          .map((d) => `<div class="cal-dow">${d}</div>`)
+          .join('');
+
+        const titleEl = document.getElementById('calMonthTitle');
+        const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+        titleEl.textContent = firstOfMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+        const startWeekday = firstOfMonth.getDay();
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const todayIso = isoOffset(0);
+
+        const predPeriodSet = new Set();
+        const nextP = new Date(metrics.nextPeriodIso + 'T12:00:00');
+        for (let i = 0; i < 5; i++) {
+          const pd = new Date(nextP);
+          pd.setDate(pd.getDate() + i);
+          predPeriodSet.add(pd.toISOString().slice(0, 10));
+        }
+
+        const fertileSet = new Set();
+        const fStart = new Date(metrics.fertileStartIso + 'T12:00:00');
+        const fEnd = new Date(metrics.fertileEndIso + 'T12:00:00');
+        for (let d = new Date(fStart); d <= fEnd; d.setDate(d.getDate() + 1)) {
+          fertileSet.add(d.toISOString().slice(0, 10));
+        }
+
+        const grid = document.getElementById('calDaysGrid');
+        let html = '';
+
+        for (let i = 0; i < startWeekday; i++) {
+          html += `<button class="cal-day" disabled aria-hidden="true"></button>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(calViewMonth + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const iso = `${calViewYear}-${mm}-${dd}`;
+          const entry = state.logs[iso];
+          const isPeriod = entry && entry.flow && entry.flow !== 'none';
+          const classes = ['cal-day'];
+
+          if (isPeriod) classes.push('is-period');
+          else if (predPeriodSet.has(iso)) classes.push('is-pred-period');
+
+          if (iso === metrics.ovulIso) classes.push('is-ovulation');
+          else if (fertileSet.has(iso)) classes.push('is-fertile');
+
+          if (iso === todayIso) classes.push('is-today');
+
+          const dots = [];
+          if (isPeriod) dots.push('<span class="dot" title="Period logged"></span>');
+          if (entry && ((entry.symptoms && entry.symptoms.length) || entry.pain > 0)) {
+            dots.push('<span class="dot" style="background:#c84b31;" title="Symptoms logged"></span>');
+          }
+          if (entry && entry.notes) {
+            dots.push('<span class="dot dot-note" title="Note saved"></span>');
+          }
+
+          html += `
+            <button type="button" class="${classes.join(' ')}" data-cal-date="${iso}">
+              <span class="cal-num">${day}</span>
+              <span class="cal-dots">${dots.join('')}</span>
+            </button>`;
+        }
+
+        grid.innerHTML = html;
+        grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+          btn.addEventListener('click', () => openQuickModal(btn.getAttribute('data-cal-date')));
+        });
+      }
+
+      function renderChipGroup(containerId, options, selectedArr, onToggle) {
+        const el = document.getElementById(containerId);
+        const set = new Set(selectedArr || []);
+        el.innerHTML = options
+          .map((opt) => {
+            const active = set.has(opt) ? 'active' : '';
+            return `<button type="button" class="chip ${active}" data-chip="${opt.replace(/"/g, '&quot;')}">${opt}</button>`;
+          })
+          .join('');
+        el.querySelectorAll('[data-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-chip');
+            onToggle(val);
+          });
+        });
+      }
+
+      let draftLog = {
+        flow: 'none',
+        pain: 0,
+        sleep: '',
+        hydration: 0,
+        fluid: '',
+        symptoms: [],
+        moods: [],
+        notes: ''
+      };
+
+      function loadLoggerFormForDate(dateStr) {
+        selectedLogDate = dateStr;
+        document.getElementById('logDate').value = dateStr;
+        const existing = state.logs[dateStr];
+        draftLog = existing
+          ? {
+              flow: existing.flow || 'none',
+              pain: existing.pain || 0,
+              sleep: existing.sleep !== undefined ? existing.sleep : '',
+              hydration: existing.hydration || 0,
+              fluid: existing.fluid || '',
+              symptoms: [...(existing.symptoms || [])],
+              moods: [...(existing.moods || [])],
+              notes: existing.notes || ''
+            }
+          : {
+              flow: 'none',
+              pain: 0,
+              sleep: '',
+              hydration: 0,
+              fluid: '',
+              symptoms: [],
+              moods: [],
+              notes: ''
+            };
+
+        document.getElementById('logFlow').value = draftLog.flow;
+        document.getElementById('logPain').value = draftLog.pain;
+        document.getElementById('painValLabel').textContent = draftLog.pain;
+        document.getElementById('logSleep').value = draftLog.sleep;
+        document.getElementById('logHydrationVal').textContent = draftLog.hydration;
+        document.getElementById('logFluid').value = draftLog.fluid;
+        document.getElementById('logNotes').value = draftLog.notes;
+
+        renderChipGroup('symptomChips', SYMPTOM_OPTIONS, draftLog.symptoms, (val) => {
+          const idx = draftLog.symptoms.indexOf(val);
+          if (idx >= 0) draftLog.symptoms.splice(idx, 1);
+          else draftLog.symptoms.push(val);
+          renderChipGroup('symptomChips', SYMPTOM_OPTIONS, draftLog.symptoms, arguments.callee);
+        });
+
+        renderChipGroup('moodChips', MOOD_OPTIONS, draftLog.moods, (val) => {
+          const idx = draftLog.moods.indexOf(val);
+          if (idx >= 0) draftLog.moods.splice(idx, 1);
+          else draftLog.moods.push(val);
+          renderChipGroup('moodChips', MOOD_OPTIONS, draftLog.moods, arguments.callee);
+        });
+
+        renderChecklistForDate(dateStr);
+      }
+
+      function renderChecklistForDate(dateStr) {
+        if (!state.habitsByDate[dateStr]) {
+          state.habitsByDate[dateStr] = DEFAULT_HABITS.map((h) => ({ ...h }));
+        }
+        const list = state.habitsByDate[dateStr];
+        const container = document.getElementById('checklistContainer');
+        container.innerHTML = list
+          .map(
+            (item) => `
+          <div class="checklist-item">
+            <label>
+              <input type="checkbox" data-habit-id="${item.id}" ${item.done ? 'checked' : ''} />
+              <span class="${item.done ? 'done-text' : ''}">${escapeHtml(item.label)}</span>
+            </label>
+            <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.76rem;" data-del-habit="${item.id}">Remove</button>
+          </div>`
+          )
+          .join('');
+
+        container.querySelectorAll('[data-habit-id]').forEach((cb) => {
+          cb.addEventListener('change', async () => {
+            const id = cb.getAttribute('data-habit-id');
+            const target = list.find((x) => x.id === id);
+            if (target) target.done = cb.checked;
+            state.isSampleData = false;
+            await persistState('Habit checklist update');
+          });
+        });
+
+        container.querySelectorAll('[data-del-habit]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-del-habit');
+            state.habitsByDate[dateStr] = list.filter((x) => x.id !== id);
+            state.isSampleData = false;
+            await persistState('Removed habit item');
+          });
+        });
+      }
+
+      function renderInventory(metrics) {
+        const container = document.getElementById('inventoryList');
+        const alertBox = document.getElementById('supplyAlertBox');
+        const lowItems = state.supplies.filter((s) => s.count <= s.threshold);
+
+        if (lowItems.length) {
+          alertBox.style.display = 'flex';
+          alertBox.innerHTML = `<div><strong>Restock Soon:</strong> ${lowItems
+            .map((i) => `${escapeHtml(i.name)} (${i.count} left)`)
+            .join(', ')} — next predicted period is around <strong>${formatShortDate(metrics.nextPeriodIso)}</strong>.</div>`;
+        } else {
+          alertBox.style.display = 'none';
+        }
+
+        container.innerHTML = state.supplies
+          .map((item) => {
+            const isLow = item.count <= item.threshold;
+            return `
+            <div class="inventory-row">
+              <div>
+                <strong>${escapeHtml(item.name)}</strong>
+                ${isLow ? '<span class="tag tag-warn" style="margin-left:6px;">Low stock</span>' : ''}
+                <div class="small muted">Restock alert at &le; ${item.threshold}</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="btn" data-inv-dec="${item.id}">−</button>
+                <span class="qty-val">${item.count}</span>
+                <button type="button" class="btn" data-inv-inc="${item.id}">+</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-inv-dec]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const it = state.supplies.find((x) => x.id === b.getAttribute('data-inv-dec'));
+            if (it && it.count > 0) it.count -= 1;
+            state.isSampleData = false;
+            await persistState('Supply count updated');
+          });
+        });
+
+        container.querySelectorAll('[data-inv-inc]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const it = state.supplies.find((x) => x.id === b.getAttribute('data-inv-inc'));
+            if (it) it.count += 1;
+            state.isSampleData = false;
+            await persistState('Supply count updated');
+          });
+        });
+      }
+
+      const CHECKER_ITEMS = [
+        { id: 'irreg', label: 'Cycles often shorter than 21 days, longer than 35–45 days, or widely unpredictable' },
+        { id: 'heavy', label: 'Very heavy bleeding (soaking pads/tampons every 1–2 hours or lasting 8+ days)' },
+        { id: 'severe_pain', label: 'Severe pelvic/cramp pain that misses school, work, or daily activities despite basic care' },
+        { id: 'fatigue_pale', label: 'Ongoing fatigue, dizziness, shortness of breath, or feeling cold/pale' },
+        { id: 'acne_hair', label: 'Noticeable excess facial/body hair growth or stubborn cystic acne' }
+      ];
+
+      function renderCheckerOptions() {
+        const el = document.getElementById('checkerOptions');
+        el.innerHTML = CHECKER_ITEMS.map(
+          (c) => `
+          <div class="checklist-item">
+            <label>
+              <input type="checkbox" class="checker-cb" value="${c.id}" />
+              <span>${c.label}</span>
+            </label>
+          </div>`
+        ).join('');
+      }
+
+      function runChecker() {
+        const checked = new Set(
+          Array.from(document.querySelectorAll('.checker-cb:checked')).map((el) => el.value)
+        );
+        const out = document.getElementById('checkerResults');
+        if (!checked.size) {
+          out.innerHTML = `<div class="condition-card"><p class="small muted" style="margin:0;">Select any patterns above to see educational notes and questions to bring to a healthcare visit.</p></div>`;
+          return;
+        }
+
+        const notes = [];
+        if (checked.has('irreg') || checked.has('acne_hair')) {
+          notes.push({
+            title: 'PCOS / Hormonal Irregularity Awareness',
+            badge: 'Educational Context',
+            text: 'Irregular ovulation, skipped periods, acne, or excess hair growth can sometimes relate to polycystic ovary syndrome (PCOS) or thyroid/hormone shifts—though irregular cycles can also be common in the first couple of years after starting periods.'
+          });
+        }
+        if (checked.has('severe_pain')) {
+          notes.push({
+            title: 'Endometriosis / Pain Evaluation',
+            badge: 'Worth Discussing',
+            text: 'Pain that regularly disrupts school, sleep, or daily life deserves evaluation rather than simply "pushing through." Conditions like endometriosis can cause significant pelvic pain and are worth asking a doctor about.'
+          });
+        }
+        if (checked.has('heavy') || checked.has('fatigue_pale')) {
+          notes.push({
+            title: 'Heavy Flow & Iron Deficiency / Anemia Check',
+            badge: 'Check Iron / CBC',
+            text: 'Heavy menstrual bleeding over time can deplete iron stores and contribute to iron deficiency or anemia, leading to tiredness, dizziness, or low stamina. A clinician can check simple blood work if appropriate.'
+          });
+        }
+
+        const questions = [
+          'Are my cycle lengths and flow amounts within a healthy range for my age and stage?',
+          'Should we check my iron/ferritin levels or blood count given my flow or energy levels?',
+          'What pain-relief or routine adjustments are safe and effective for me if cramps interfere with my day?'
+        ];
+
+        out.innerHTML =
+          notes
+            .map(
+              (n) => `
+            <div class="condition-card">
+              <div class="condition-header"><strong>${n.title}</strong><span class="tag tag-warn">${n.badge}</span></div>
+              <p class="small muted" style="margin:0;">${n.text}</p>
+            </div>`
+            )
+            .join('') +
+          `<div class="condition-card" style="margin-bottom:0;">
+            <strong>Questions You Can Ask a Doctor</strong>
+            <ul class="small muted" style="margin:6px 0 0; padding-left:18px;">
+              ${questions.map((q) => `<li>${q}</li>`).join('')}
+            </ul>
+          </div>`;
+      }
+
+      function renderTrends(metrics) {
+        const lenChart = document.getElementById('cycleLengthChart');
+        if (!metrics.lengths.length) {
+          lenChart.innerHTML = `<p class="small muted">Log at least two separate period start dates to calculate cycle lengths.</p>`;
+        } else {
+          const maxLen = Math.max(40, ...metrics.lengths);
+          lenChart.innerHTML = metrics.lengths
+            .map((len, idx) => {
+              const pct = Math.min(100, Math.round((len / maxLen) * 100));
+              return `
+              <div style="margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:650;">
+                  <span>Cycle #${idx + 1}</span><span>${len} days</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div>
+              </div>`;
+            })
+            .join('');
+        }
+
+        const entries = Object.keys(state.logs)
+          .sort()
+          .slice(-10)
+          .map((d) => state.logs[d]);
+
+        const painChart = document.getElementById('painTrendChart');
+        if (!entries.length) {
+          painChart.innerHTML = `<p class="small muted">No daily pain entries yet.</p>`;
+        } else {
+          painChart.innerHTML = entries
+            .map((e) => {
+              const p = Number(e.pain || 0);
+              return `
+              <div style="margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                  <span>${formatShortDate(e.date)}</span><strong>${p}/10</strong>
+                </div>
+                <div class="meter-track"><div class="meter-fill" style="width:${p * 10}%"></div></div>
+              </div>`;
+            })
+            .join('');
+        }
+
+        const symCounts = {};
+        Object.values(state.logs).forEach((e) => {
+          (e.symptoms || []).forEach((s) => {
+            symCounts[s] = (symCounts[s] || 0) + 1;
+          });
+        });
+        const sortedSyms = Object.entries(symCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const topBox = document.getElementById('topSymptomsList');
+        topBox.innerHTML = sortedSyms.length
+          ? `<strong>Most Logged Symptoms:</strong> <span class="small muted">${sortedSyms.map(([k, v]) => `${k} (${v})`).join(', ')}</span>`
+          : `<span class="small muted">No symptoms logged yet.</span>`;
+
+        const reportLines = [
+          'BLOOMCYCLE — DOCTOR VISIT SUMMARY',
+          'Generated: ' + new Date().toLocaleDateString(),
+          state.isSampleData ? 'Note: Currently viewing sample placeholder data.' : 'Note: Based on personal logged data.',
+          '----------------------------------------',
+          'Average Cycle Length: ' + metrics.avgLen + ' days (from ' + metrics.lengths.length + ' measured interval(s))',
+          'Recorded Period Start Dates: ' + (metrics.starts.length ? metrics.starts.join(', ') : 'None logged yet'),
+          'Estimated Next Period: ' + metrics.nextPeriodIso,
+          'Top Logged Symptoms: ' + (sortedSyms.length ? sortedSyms.map(([k, v]) => `${k} (${v}d)`).join(', ') : 'None'),
+          '',
+          'Recent Daily Entries (up to 10):',
+          ...entries.reverse().map(
+            (e) => `- ${e.date}: flow=${e.flow || 'none'}, pain=${e.pain || 0}/10, symptoms=[${(e.symptoms || []).join(', ')}]${e.notes ? ', note="' + e.notes.replace(/\s+/g, ' ').trim() + '"' : ''}`
+          )
+        ];
+        document.getElementById('doctorReportText').textContent = reportLines.join('\n');
+      }
+
+      async function renderVault() {
+        const logCount = Object.keys(state.logs).length;
+        let quotaText = 'Local browser';
+        let persistedText = 'Checking...';
+
+        if (navigator.storage && navigator.storage.persist) {
+          try {
+            const isPers = await navigator.storage.persist();
+            persistedText = isPers ? 'Granted' : 'Best-effort';
+          } catch {
+            persistedText = 'Unavailable';
+          }
+        } else {
+          persistedText = 'Browser default';
+        }
+
+        if (navigator.storage && navigator.storage.estimate) {
+          try {
+            const est = await navigator.storage.estimate();
+            if (est.usage !== undefined && est.quota) {
+              const usedKb = Math.round(est.usage / 1024);
+              const quotaMb = Math.round(est.quota / (1024 * 1024));
+              quotaText = `${usedKb} KB / ${quotaMb} MB`;
+            }
+          } catch {
+            // Ignore
+          }
+        }
+
+        document.getElementById('storageStatsBox').innerHTML = `
+          <div class="stat-box"><div class="stat-label">Logged Days</div><div class="stat-value">${logCount}</div></div>
+          <div class="stat-box"><div class="stat-label">Persistent Storage</div><div class="stat-value">${persistedText}</div></div>
+          <div class="stat-box"><div class="stat-label">Storage Estimate</div><div class="stat-value">${quotaText}</div></div>
+        `;
+
+        const textBackup = JSON.stringify({
+          app: 'BloomCycle',
+          exportedAt: new Date().toISOString(),
+          logs: state.logs,
+          habitsByDate: state.habitsByDate,
+          supplies: state.supplies
+        }, null, 2);
+        document.getElementById('plainTextBackup').value = textBackup;
+
+        const snaps = await idbGetSnapshots();
+        state.snapshots = snaps;
+        const snapEl = document.getElementById('snapshotList');
+        if (!snaps.length) {
+          snapEl.innerHTML = `<p class="small muted">No rolling snapshots saved yet.</p>`;
+        } else {
+          snapEl.innerHTML = snaps
+            .map(
+              (s) => `
+              <div class="inventory-row">
+                <span class="small">${escapeHtml(s.label)}</span>
+                <button type="button" class="btn" style="padding: 4px 10px; font-size: 0.78rem;" data-restore-snap="${s.snapId}">Restore</button>
+              </div>`
+            )
+            .join('');
+
+          snapEl.querySelectorAll('[data-restore-snap]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const sid = btn.getAttribute('data-restore-snap');
+              const found = snaps.find((x) => x.snapId === sid);
+              if (!found || !found.payload) return;
+              state = {
+                ...createEmptyState(),
+                ...found.payload,
+                isSampleData: false,
+                snapshots: snaps
+              };
+              await persistState('Restored snapshot');
+              loadLoggerFormForDate(selectedLogDate);
+              showToast('Snapshot restored.');
+            });
+          });
+        }
+
+        document.getElementById('lockNowBtn').style.display = state.pinHash ? 'inline-flex' : 'none';
+      }
+
+      function renderAll() {
+        const metrics = computeCycleMetrics();
+        renderBanners();
+        renderOverview(metrics);
+        renderCalendar(metrics);
+        renderInventory(metrics);
+        renderTrends(metrics);
+        renderVault();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Modal logic
+      let modalDraftSymptoms = [];
+      function openQuickModal(dateStr) {
+        modalTargetDate = dateStr;
+        const existing = state.logs[dateStr] || {};
+        document.getElementById('modalTitle').textContent = 'Log Entry — ' + dateStr;
+        document.getElementById('modalDate').value = dateStr;
+        document.getElementById('modalFlow').value = existing.flow || 'none';
+        const pain = existing.pain || 0;
+        document.getElementById('modalPain').value = pain;
+        document.getElementById('modalPainVal').textContent = pain;
+        document.getElementById('modalSleep').value = existing.sleep !== undefined ? existing.sleep : '';
+        document.getElementById('modalNote').value = existing.notes || '';
+        modalDraftSymptoms = [...(existing.symptoms || [])];
+
+        const drawModalChips = () => {
+          renderChipGroup('modalSymptomChips', SYMPTOM_OPTIONS.slice(0, 6), modalDraftSymptoms, (val) => {
+            const i = modalDraftSymptoms.indexOf(val);
+            if (i >= 0) modalDraftSymptoms.splice(i, 1);
+            else modalDraftSymptoms.push(val);
+            drawModalChips();
+          });
+        };
+        drawModalChips();
+        document.getElementById('quickModal').classList.add('open');
+      }
+
+      function closeQuickModal() {
+        document.getElementById('quickModal').classList.remove('open');
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentTab = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-panel').forEach((p) => {
+              p.classList.toggle('active', p.id === 'tab-' + currentTab);
+            });
+            if (currentTab === 'trends' || currentTab === 'vault') {
+              renderVault();
+            }
+          });
+        });
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+          calViewMonth -= 1;
+          if (calViewMonth < 0) {
+            calViewMonth = 11;
+            calViewYear -= 1;
+          }
+          renderCalendar(computeCycleMetrics());
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+          calViewMonth += 1;
+          if (calViewMonth > 11) {
+            calViewMonth = 0;
+            calViewYear += 1;
+          }
+          renderCalendar(computeCycleMetrics());
+        });
+
+        document.getElementById('quickLogBtn').addEventListener('click', () => openQuickModal(isoOffset(0)));
+        document.getElementById('closeModalBtn').addEventListener('click', closeQuickModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeQuickModal);
+        document.getElementById('modalPain').addEventListener('input', (e) => {
+          document.getElementById('modalPainVal').textContent = e.target.value;
+        });
+
+        document.getElementById('saveModalBtn').addEventListener('click', async () => {
+          const d = document.getElementById('modalDate').value || modalTargetDate;
+          const prev = state.logs[d] || {};
+          state.logs[d] = {
+            ...prev,
+            date: d,
+            flow: document.getElementById('modalFlow').value,
+            pain: Number(document.getElementById('modalPain').value || 0),
+            sleep: document.getElementById('modalSleep').value === '' ? prev.sleep : Number(document.getElementById('modalSleep').value),
+            symptoms: modalDraftSymptoms,
+            notes: document.getElementById('modalNote').value
+          };
+          state.isSampleData = false;
+          closeQuickModal();
+          if (d === selectedLogDate) loadLoggerFormForDate(d);
+          await persistState('Quick log saved');
+          showToast('Saved entry for ' + d);
+        });
+
+        document.getElementById('logDate').addEventListener('change', (e) => {
+          if (e.target.value) loadLoggerFormForDate(e.target.value);
+        });
+
+        document.getElementById('logPain').addEventListener('input', (e) => {
+          draftLog.pain = Number(e.target.value);
+          document.getElementById('painValLabel').textContent = draftLog.pain;
+        });
+
+        document.getElementById('waterMinusBtn').addEventListener('click', () => {
+          draftLog.hydration = Math.max(0, (draftLog.hydration || 0) - 1);
+          document.getElementById('logHydrationVal').textContent = draftLog.hydration;
+        });
+
+        document.getElementById('waterPlusBtn').addEventListener('click', () => {
+          draftLog.hydration = (draftLog.hydration || 0) + 1;
+          document.getElementById('logHydrationVal').textContent = draftLog.hydration;
+        });
+
+        document.getElementById('saveLogBtn').addEventListener('click', async () => {
+          const d = document.getElementById('logDate').value || selectedLogDate;
+          const sleepRaw = document.getElementById('logSleep').value;
+          state.logs[d] = {
+            date: d,
+            flow: document.getElementById('logFlow').value,
+            pain: Number(document.getElementById('logPain').value || 0),
+            sleep: sleepRaw === '' ? undefined : Number(sleepRaw),
+            hydration: draftLog.hydration || 0,
+            fluid: document.getElementById('logFluid').value,
+            symptoms: [...draftLog.symptoms],
+            moods: [...draftLog.moods],
+            notes: document.getElementById('logNotes').value
+          };
+          state.isSampleData = false;
+          await persistState('Saved daily log');
+          showToast('Saved daily entry for ' + d);
+        });
+
+        document.getElementById('deleteLogBtn').addEventListener('click', async () => {
+          const d = document.getElementById('logDate').value || selectedLogDate;
+          delete state.logs[d];
+          state.isSampleData = false;
+          loadLoggerFormForDate(d);
+          await persistState('Deleted daily log');
+          showToast('Deleted entry for ' + d);
+        });
+
+        document.getElementById('addHabitBtn').addEventListener('click', async () => {
+          const inp = document.getElementById('newHabitInput');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          if (!state.habitsByDate[selectedLogDate]) {
+            state.habitsByDate[selectedLogDate] = DEFAULT_HABITS.map((h) => ({ ...h }));
+          }
+          state.habitsByDate[selectedLogDate].push({
+            id: 'h_' + Date.now(),
+            label: txt,
+            done: false
+          });
+          inp.value = '';
+          state.isSampleData = false;
+          await persistState('Added daily habit');
+        });
+
+        document.getElementById('runCheckerBtn').addEventListener('click', runChecker);
+
+        document.getElementById('copyReportBtn').addEventListener('click', async () => {
+          const txt = document.getElementById('doctorReportText').textContent;
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast('Doctor report copied to clipboard.');
+          } catch {
+            showToast('Select and copy the report text directly.');
+          }
+        });
+
+        document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+        const triggerJsonExport = async () => {
+          const data = {
+            app: 'BloomCycle',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            logs: state.logs,
+            habitsByDate: state.habitsByDate,
+            supplies: state.supplies
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `bloomcycle-backup-${isoOffset(0)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          state.lastBackupAt = new Date().toISOString();
+          await persistState('Exported JSON backup');
+          showToast('JSON backup downloaded.');
+        };
+
+        document.getElementById('exportJsonBtn').addEventListener('click', triggerJsonExport);
+        document.getElementById('quickExportBtn').addEventListener('click', triggerJsonExport);
+
+        document.getElementById('dismissReminderBtn').addEventListener('click', async () => {
+          state.reminderDismissedUntil = Date.now() + 7 * 86400000;
+          await persistState('Dismissed backup reminder');
+        });
+
+        document.getElementById('copyTextBackupBtn').addEventListener('click', async () => {
+          const val = document.getElementById('plainTextBackup').value;
+          try {
+            await navigator.clipboard.writeText(val);
+            state.lastBackupAt = new Date().toISOString();
+            await persistState('Copied plain-text backup');
+            showToast('Plain-text backup copied.');
+          } catch {
+            showToast('Copy from the text box manually.');
+          }
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+          document.getElementById('importFileInput').click();
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (!parsed || typeof parsed !== 'object' || !parsed.logs) {
+              showToast('Invalid backup file format.');
+              return;
+            }
+            state.logs = { ...state.logs, ...parsed.logs };
+            if (parsed.habitsByDate && typeof parsed.habitsByDate === 'object') {
+              state.habitsByDate = { ...state.habitsByDate, ...parsed.habitsByDate };
+            }
+            if (Array.isArray(parsed.supplies) && parsed.supplies.length) {
+              state.supplies = parsed.supplies;
+            }
+            state.isSampleData = false;
+            loadLoggerFormForDate(selectedLogDate);
+            await persistState('Imported JSON backup');
+            showToast('Imported backup data.');
+          } catch {
+            showToast('Could not read JSON file.');
+          }
+          e.target.value = '';
+        });
+
+        document.getElementById('requestPersistBtn').addEventListener('click', async () => {
+          if (navigator.storage && navigator.storage.persist) {
+            const granted = await navigator.storage.persist();
+            showToast(granted ? 'Persistent storage granted by browser.' : 'Browser used best-effort storage.');
+          } else {
+            showToast('Persistent storage API not available in this browser.');
+          }
+          renderVault();
+        });
+
+        document.getElementById('savePinBtn').addEventListener('click', async () => {
+          const pin = document.getElementById('setPinInput').value.trim();
+          if (!/^\d{4}$/.test(pin)) {
+            showToast('Please enter exactly 4 digits.');
+            return;
+          }
+          const salt = Math.random().toString(36).slice(2, 10);
+          state.pinSalt = salt;
+          state.pinHash = await hashPin(pin, salt);
+          document.getElementById('setPinInput').value = '';
+          await persistState('Updated 4-digit PIN');
+          showToast('4-digit PIN saved.');
+        });
+
+        document.getElementById('removePinBtn').addEventListener('click', async () => {
+          state.pinHash = null;
+          state.pinSalt = null;
+          await persistState('Disabled PIN');
+          showToast('PIN lock disabled.');
+        });
+
+        document.getElementById('lockNowBtn').addEventListener('click', () => {
+          if (!state.pinHash) return;
+          isUnlocked = false;
+          document.getElementById('unlockPinInput').value = '';
+          document.getElementById('unlockError').textContent = '';
+          document.getElementById('lockScreen').classList.add('active');
+        });
+
+        document.getElementById('unlockBtn').addEventListener('click', async () => {
+          const entered = document.getElementById('unlockPinInput').value.trim();
+          const candidateHash = await hashPin(entered, state.pinSalt || '');
+          if (candidateHash === state.pinHash) {
+            isUnlocked = true;
+            document.getElementById('lockScreen').classList.remove('active');
+          } else {
+            document.getElementById('unlockError').textContent = 'Incorrect 4-digit PIN.';
+          }
+        });
+
+        document.getElementById('clearSampleBtn').addEventListener('click', async () => {
+          state = createEmptyState();
+          loadLoggerFormForDate(isoOffset(0));
+          await persistState('Cleared sample data');
+          showToast('Cleared sample data. Ready for your own entries.');
+        });
+
+        document.getElementById('wipeAllBtn').addEventListener('click', async () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch {
+            // Ignore
+          }
+          await idbClearAll();
+          state = createEmptyState();
+          loadLoggerFormForDate(isoOffset(0));
+          writeLocalStorageState({ ...state, snapshots: [] });
+          await idbPutState({ ...state, snapshots: [] });
+          renderAll();
+          showToast('All local data wiped.');
+        });
+      }
+
+      async function init() {
+        state = await loadInitialState();
+        renderCheckerOptions();
+        runChecker();
+        bindEvents();
+        loadLoggerFormForDate(isoOffset(0));
+        renderAll();
+
+        if (state.pinHash && isUnlocked) {
+          document.getElementById('lockScreen').classList.add('active');
+          isUnlocked = false;
+        }
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {
+              // Service worker requires http/https origin
+            });
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
